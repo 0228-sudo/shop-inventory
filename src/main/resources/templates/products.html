@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品在庫管理システム</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            padding: 2rem;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            border-left: 5px solid #3498db;
+            padding-left: 12px;
+        }
+        .form-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .form-card h2 {
+            font-size: 16px;
+            margin-bottom: 1rem;
+            color: #555;
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .form-row input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 120px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        .btn-primary:hover { background: #2980b9; }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .btn-success:hover { background: #219a52; }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .btn-danger:hover { background: #c0392b; }
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .table-card h2 {
+            font-size: 16px;
+            margin-bottom: 1rem;
+            color: #555;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 13px;
+        }
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+        tr:hover td { background: #f8f9fa; }
+        .stock-form {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .stock-form input {
+            width: 70px;
+            padding: 5px 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-low { background: #fdecea; color: #e74c3c; }
+        .badge-ok { background: #eafaf1; color: #27ae60; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🛒 商品在庫管理システム</h1>
+
+    <!-- 登録フォーム -->
+    <div class="form-card">
+        <h2>📦 商品を登録する</h2>
+        <form action="/products/add" method="post">
+            <div class="form-row">
+                <input type="text" name="name" placeholder="商品名" required>
+                <input type="number" name="price" placeholder="価格（円）" required>
+                <input type="number" name="stock" placeholder="在庫数" required>
+                <button type="submit" class="btn btn-primary">登録</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 商品一覧 -->
+    <div class="table-card">
+        <h2>📋 商品一覧</h2>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>商品名</th>
+                <th>価格</th>
+                <th>在庫数</th>
+                <th>在庫更新</th>
+                <th>操作</th>
+            </tr>
+            <tr th:each="product : ${products}">
+                <td th:text="${product.id}"></td>
+                <td th:text="${product.name}"></td>
+                <td th:text="${'¥' + product.price}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${product.stock <= 10} ? 'badge-low' : 'badge-ok'"
+                          th:text="${product.stock}">
+                    </span>
+                </td>
+                <td>
+                    <form th:action="@{/products/update/{id}(id=${product.id})}"
+                          method="post"
+                          class="stock-form">
+                        <input type="number" name="stock"
+                               th:value="${product.stock}">
+                        <button type="submit" class="btn btn-success">更新</button>
+                    </form>
+                </td>
+                <td>
+                    <a th:href="@{/products/delete/{id}(id=${product.id})}">
+                        <button class="btn btn-danger">削除</button>
+                    </a>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+</body>
+</html>
